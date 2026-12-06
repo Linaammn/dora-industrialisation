@@ -1,10 +1,7 @@
 # Projet DORA – Industrialisation
 
-Projet final du cours **Big Data Framework** (EFREI, M2 BDML).
+Projet **Big Data Framework** (EFREI, M2 BDML).
 Chaîne Big Data complète sur les logs applicatifs DORA : **HDFS → Spark → Hive → HBase**.
-
-> Groupe : _à compléter (3 membres)_
-> Énoncé : [`tp/08-dora-industrialisation`](https://github.com/elomedah/big-data/tree/main/tp/08-dora-industrialisation)
 
 | Brique | État | Contenu |
 |---|---|---|
