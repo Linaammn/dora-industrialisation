@@ -1,0 +1,16 @@
+# Données fournies par l'enseignant (non versionnées)
+datalake/
+
+# Artefacts Spark / Python
+spark/build/
+__pycache__/
+*.pyc
+.pytest_cache/
+metastore_db/
+derby.log
+spark-warehouse/
+
+# Système
+.DS_Store
+.idea/
+.vscode/
