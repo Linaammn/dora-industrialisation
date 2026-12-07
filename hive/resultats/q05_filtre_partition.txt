@@ -1,0 +1,36 @@
+
+
+
+
+
+
+
++----------------------------------------------------+
+|                      Explain                       |
++----------------------------------------------------+
+| {"input_tables":[{"tablename":"dora@processed_events","tabletype":"EXTERNAL_TABLE"}],"input_partitions":[{"partitionName":"dora@processed_events@event_date=2025-12-01"},{"partitionName":"dora@processed_events@event_date=2025-12-02"},{"partitionName":"dora@processed_events@event_date=2025-12-03"},{"partitionName":"dora@processed_events@event_date=2025-12-04"},{"partitionName":"dora@processed_events@event_date=2025-12-05"},{"partitionName":"dora@processed_events@event_date=2025-12-06"},{"partitionName":"dora@processed_events@event_date=2025-12-07"},{"partitionName":"dora@processed_events@event_date=2025-12-08"},{"partitionName":"dora@processed_events@event_date=2025-12-09"},{"partitionName":"dora@processed_events@event_date=2025-12-10"},{"partitionName":"dora@processed_events@event_date=2025-12-11"},{"partitionName":"dora@processed_events@event_date=2025-12-12"},{"partitionName":"dora@processed_events@event_date=2025-12-13"},{"partitionName":"dora@processed_events@event_date=2025-12-14"},{"partitionName":"dora@processed_events@event_date=2025-12-15"},{"partitionName":"dora@processed_events@event_date=2025-12-16"},{"partitionName":"dora@processed_events@event_date=2025-12-17"},{"partitionName":"dora@processed_events@event_date=2025-12-18"},{"partitionName":"dora@processed_events@event_date=2025-12-19"},{"partitionName":"dora@processed_events@event_date=2025-12-20"},{"partitionName":"dora@processed_events@event_date=2025-12-21"},{"partitionName":"dora@processed_events@event_date=2025-12-22"},{"partitionName":"dora@processed_events@event_date=2025-12-23"},{"partitionName":"dora@processed_events@event_date=2025-12-24"},{"partitionName":"dora@processed_events@event_date=2025-12-25"},{"partitionName":"dora@processed_events@event_date=2025-12-26"},{"partitionName":"dora@processed_events@event_date=2025-12-27"},{"partitionName":"dora@processed_events@event_date=2025-12-28"},{"partitionName":"dora@processed_events@event_date=2025-12-29"},{"partitionName":"dora@processed_events@event_date=2025-12-30"},{"partitionName":"dora@processed_events@event_date=2025-12-31"},{"partitionName":"dora@processed_events@event_date=2026-01-01"},{"partitionName":"dora@processed_events@event_date=2026-01-02"},{"partitionName":"dora@processed_events@event_date=2026-01-03"},{"partitionName":"dora@processed_events@event_date=2026-01-04"},{"partitionName":"dora@processed_events@event_date=2026-01-05"},{"partitionName":"dora@processed_events@event_date=2026-01-06"},{"partitionName":"dora@processed_events@event_date=2026-01-07"},{"partitionName":"dora@processed_events@event_date=2026-01-08"},{"partitionName":"dora@processed_events@event_date=2026-01-09"},{"partitionName":"dora@processed_events@event_date=2026-01-10"},{"partitionName":"dora@processed_events@event_date=2026-01-11"},{"partitionName":"dora@processed_events@event_date=2026-01-12"},{"partitionName":"dora@processed_events@event_date=2026-01-13"},{"partitionName":"dora@processed_events@event_date=2026-01-14"},{"partitionName":"dora@processed_events@event_date=2026-01-15"},{"partitionName":"dora@processed_events@event_date=2026-01-16"},{"partitionName":"dora@processed_events@event_date=2026-01-17"},{"partitionName":"dora@processed_events@event_date=2026-01-18"},{"partitionName":"dora@processed_events@event_date=2026-01-19"},{"partitionName":"dora@processed_events@event_date=2026-01-20"},{"partitionName":"dora@processed_events@event_date=2026-01-21"},{"partitionName":"dora@processed_events@event_date=2026-01-22"},{"partitionName":"dora@processed_events@event_date=2026-01-23"},{"partitionName":"dora@processed_events@event_date=2026-01-24"},{"partitionName":"dora@processed_events@event_date=2026-01-25"},{"partitionName":"dora@processed_events@event_date=2026-01-26"},{"partitionName":"dora@processed_events@event_date=2026-01-27"},{"partitionName":"dora@processed_events@event_date=2026-01-28"},{"partitionName":"dora@processed_events@event_date=2026-01-29"},{"partitionName":"dora@processed_events@event_date=2026-01-30"},{"partitionName":"dora@processed_events@event_date=2026-01-31"},{"partitionName":"dora@processed_events@event_date=2026-02-01"},{"partitionName":"dora@processed_events@event_date=2026-02-02"},{"partitionName":"dora@processed_events@event_date=2026-02-03"},{"partitionName":"dora@processed_events@event_date=2026-02-04"},{"partitionName":"dora@processed_events@event_date=2026-02-05"},{"partitionName":"dora@processed_events@event_date=2026-02-06"},{"partitionName":"dora@processed_events@event_date=2026-02-07"},{"partitionName":"dora@processed_events@event_date=2026-02-08"},{"partitionName":"dora@processed_events@event_date=2026-02-09"},{"partitionName":"dora@processed_events@event_date=2026-02-10"},{"partitionName":"dora@processed_events@event_date=2026-02-11"},{"partitionName":"dora@processed_events@event_date=2026-02-12"},{"partitionName":"dora@processed_events@event_date=2026-02-13"},{"partitionName":"dora@processed_events@event_date=2026-02-14"},{"partitionName":"dora@processed_events@event_date=2026-02-15"},{"partitionName":"dora@processed_events@event_date=2026-02-16"},{"partitionName":"dora@processed_events@event_date=2026-02-17"},{"partitionName":"dora@processed_events@event_date=2026-02-18"},{"partitionName":"dora@processed_events@event_date=2026-02-19"},{"partitionName":"dora@processed_events@event_date=2026-02-20"},{"partitionName":"dora@processed_events@event_date=2026-02-21"},{"partitionName":"dora@processed_events@event_date=2026-02-22"},{"partitionName":"dora@processed_events@event_date=2026-02-23"},{"partitionName":"dora@processed_events@event_date=2026-02-24"},{"partitionName":"dora@processed_events@event_date=2026-02-25"},{"partitionName":"dora@processed_events@event_date=2026-02-26"},{"partitionName":"dora@processed_events@event_date=2026-02-27"},{"partitionName":"dora@processed_events@event_date=2026-02-28"}]} |
++----------------------------------------------------+
+
+
+
+
++----------------------------------------------------+
+|                      Explain                       |
++----------------------------------------------------+
+| {"input_tables":[{"tablename":"dora@processed_events","tabletype":"EXTERNAL_TABLE"}],"input_partitions":[{"partitionName":"dora@processed_events@event_date=2026-01-15"}]} |
++----------------------------------------------------+
+
+
+
++--------+
+|  _c0   |
++--------+
+| 74785  |
++--------+
+
++------+
+| _c0  |
++------+
+| 835  |
++------+
+

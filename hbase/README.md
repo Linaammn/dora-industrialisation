@@ -1,4 +1,5 @@
 # HBase
 
-À venir : tables d'accès rapide (incidents, dernier statut par application,
-recherche par request_id), chargées depuis les résultats Spark.
+Partie à venir : quelques tables HBase pour retrouver très rapidement une information
+précise (par exemple les derniers incidents d'une application), à partir des résultats
+produits par Spark.

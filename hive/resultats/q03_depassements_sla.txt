@@ -1,60 +1,28 @@
 
-+-------------------+--------------+---------+---------+---------------+-----------------+---------------------+
-|      app_id       | criticality  | sla_ms  | events  | sla_breaches  | sla_breach_pct  | worst_daily_p95_ms  |
-+-------------------+--------------+---------+---------+---------------+-----------------+---------------------+
-| mobile-backend    | high         | 500     | 56365   | 17001         | 30.16           | 1962                |
-| datalake-ingest   | high         | 500     | 56169   | 16928         | 30.14           | 1936                |
-| ticketing-api     | medium       | 900     | 56270   | 16901         | 30.04           | 3680                |
-| risk-engine       | critical     | 250     | 56561   | 16969         | 30.0            | 1001                |
-| crm-sync          | low          | 1500    | 56393   | 16858         | 29.89           | 6148                |
-| metrics-api       | medium       | 900     | 56109   | 16719         | 29.8            | 3527                |
-| auth-service      | critical     | 250     | 56012   | 16602         | 29.64           | 959                 |
-| billing-worker    | high         | 500     | 55890   | 16555         | 29.62           | 2038                |
-| payment-api       | critical     | 250     | 55985   | 16549         | 29.56           | 1063                |
-| fraud-detector    | high         | 500     | 56744   | 16738         | 29.5            | 2039                |
-| identity-portal   | medium       | 900     | 56314   | 16518         | 29.33           | 3578                |
-| notification-api  | medium       | 900     | 56289   | 16403         | 29.14           | 3742                |
-+-------------------+--------------+---------+---------+---------------+-----------------+---------------------+
 
-+-------------------+----------------------+-----------------------+--------------------+-------+
-|      app_id       | availability_target  | avg_availability_pct  | days_below_target  | days  |
-+-------------------+----------------------+-----------------------+--------------------+-------+
-| ticketing-api     | 99.0                 | 91.6                  | 90                 | 90    |
-| payment-api       | 99.5                 | 91.73                 | 90                 | 90    |
-| datalake-ingest   | 99.0                 | 91.92                 | 90                 | 90    |
-| billing-worker    | 99.0                 | 91.92                 | 90                 | 90    |
-| risk-engine       | 99.5                 | 91.97                 | 90                 | 90    |
-| fraud-detector    | 99.0                 | 92.0                  | 90                 | 90    |
-| auth-service      | 99.5                 | 92.07                 | 90                 | 90    |
-| notification-api  | 99.0                 | 92.09                 | 90                 | 90    |
-| crm-sync          | 99.0                 | 92.22                 | 90                 | 90    |
-| metrics-api       | 99.0                 | 92.24                 | 90                 | 90    |
-| identity-portal   | 99.0                 | 92.32                 | 90                 | 90    |
-| mobile-backend    | 99.0                 | 92.44                 | 90                 | 90    |
-+-------------------+----------------------+-----------------------+--------------------+-------+
 
-+---------------------------------+------------------------+------------------+--------------------+----------------------------+--------------+--------------------+------------------+-----------------------+-------------------+
-|           incident_id           |      window_start      |      app_id      | incident_severity  |        trigger_rule        | event_count  | server_error_rate  | sla_breach_rate  | p95_response_time_ms  |  main_error_code  |
-+---------------------------------+------------------------+------------------+--------------------+----------------------------+--------------+--------------------+------------------+-----------------------+-------------------+
-| INC-2025122323-crm-sync         | 2025-12-23 23:00:00.0  | crm-sync         | CRITICAL           | SERVER_ERRORS_AND_LATENCY  | 17           | 0.4118             | 0.7059           | 7967                  | HTTP_500          |
-| INC-2026022323-crm-sync         | 2026-02-23 23:00:00.0  | crm-sync         | CRITICAL           | SERVER_ERRORS_AND_LATENCY  | 17           | 0.4118             | 0.7059           | 7967                  | HTTP_500          |
-| INC-2026010717-crm-sync         | 2026-01-07 17:00:00.0  | crm-sync         | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 27           | 0.3333             | 0.5556           | 8321                  | HTTP_500          |
-| INC-2026011717-crm-sync         | 2026-01-17 17:00:00.0  | crm-sync         | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 27           | 0.3333             | 0.5556           | 8321                  | HTTP_500          |
-| INC-2026020717-crm-sync         | 2026-02-07 17:00:00.0  | crm-sync         | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 27           | 0.3333             | 0.5556           | 8321                  | HTTP_500          |
-| INC-2025120717-crm-sync         | 2025-12-07 17:00:00.0  | crm-sync         | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 27           | 0.3333             | 0.5556           | 8321                  | HTTP_500          |
-| INC-2025122923-metrics-api      | 2025-12-29 23:00:00.0  | metrics-api      | MAJOR              | SERVER_ERROR_RATE          | 22           | 0.3182             | 0.5455           | 4296                  | HTTP_500          |
-| INC-2026011315-identity-portal  | 2026-01-13 15:00:00.0  | identity-portal  | MAJOR              | SERVER_ERROR_RATE          | 22           | 0.3182             | 0.5              | 2666                  | DEPENDENCY_DOWN   |
-| INC-2025120315-identity-portal  | 2025-12-03 15:00:00.0  | identity-portal  | MAJOR              | SERVER_ERROR_RATE          | 22           | 0.3182             | 0.5              | 2666                  | DEPENDENCY_DOWN   |
-| INC-2026010315-identity-portal  | 2026-01-03 15:00:00.0  | identity-portal  | MAJOR              | SERVER_ERROR_RATE          | 22           | 0.3182             | 0.5              | 2666                  | DEPENDENCY_DOWN   |
-| INC-2026020315-identity-portal  | 2026-02-03 15:00:00.0  | identity-portal  | MAJOR              | SERVER_ERROR_RATE          | 22           | 0.3182             | 0.5              | 2666                  | DEPENDENCY_DOWN   |
-| INC-2026021204-mobile-backend   | 2026-02-12 04:00:00.0  | mobile-backend   | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 39           | 0.3077             | 0.5641           | 2742                  | HTTP_500          |
-| INC-2026012204-mobile-backend   | 2026-01-22 04:00:00.0  | mobile-backend   | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 39           | 0.3077             | 0.5641           | 2742                  | HTTP_500          |
-| INC-2025121204-mobile-backend   | 2025-12-12 04:00:00.0  | mobile-backend   | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 39           | 0.3077             | 0.5641           | 2742                  | HTTP_500          |
-| INC-2026022603-mobile-backend   | 2026-02-26 03:00:00.0  | mobile-backend   | MAJOR              | SERVER_ERROR_RATE          | 26           | 0.3077             | 0.4231           | 2744                  | HTTP_500          |
-| INC-2025122603-mobile-backend   | 2025-12-26 03:00:00.0  | mobile-backend   | MAJOR              | SERVER_ERROR_RATE          | 26           | 0.3077             | 0.4231           | 2744                  | HTTP_500          |
-| INC-2026021305-billing-worker   | 2026-02-13 05:00:00.0  | billing-worker   | MAJOR              | SERVER_ERROR_RATE          | 23           | 0.3043             | 0.3913           | 2391                  | VALIDATION_ERROR  |
-| INC-2025121305-billing-worker   | 2025-12-13 05:00:00.0  | billing-worker   | MAJOR              | SERVER_ERROR_RATE          | 23           | 0.3043             | 0.3913           | 2391                  | VALIDATION_ERROR  |
-| INC-2026012305-billing-worker   | 2026-01-23 05:00:00.0  | billing-worker   | MAJOR              | SERVER_ERROR_RATE          | 23           | 0.3043             | 0.3913           | 2391                  | VALIDATION_ERROR  |
-| INC-2025120903-identity-portal  | 2025-12-09 03:00:00.0  | identity-portal  | MAJOR              | SERVER_ERRORS_AND_LATENCY  | 20           | 0.3                | 0.55             | 4826                  | VALIDATION_ERROR  |
-+---------------------------------+------------------------+------------------+--------------------+----------------------------+--------------+--------------------+------------------+-----------------------+-------------------+
+
+
+
+
+
+
+
+
++-------------------+------------+------------------+---------------------------+
+|      app_id       | nb_appels  | nb_depassements  | pourcentage_depassements  |
++-------------------+------------+------------------+---------------------------+
+| mobile-backend    | 56365      | 17001            | 30.16                     |
+| datalake-ingest   | 56169      | 16928            | 30.14                     |
+| ticketing-api     | 56270      | 16901            | 30.04                     |
+| risk-engine       | 56561      | 16969            | 30.0                      |
+| crm-sync          | 56393      | 16858            | 29.89                     |
+| metrics-api       | 56109      | 16719            | 29.8                      |
+| auth-service      | 56012      | 16602            | 29.64                     |
+| billing-worker    | 55890      | 16555            | 29.62                     |
+| payment-api       | 55985      | 16549            | 29.56                     |
+| fraud-detector    | 56744      | 16738            | 29.5                      |
+| identity-portal   | 56314      | 16518            | 29.33                     |
+| notification-api  | 56289      | 16403            | 29.14                     |
++-------------------+------------+------------------+---------------------------+
 

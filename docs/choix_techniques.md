@@ -1,191 +1,130 @@
 # Choix techniques
 
-Ce document répond aux décisions demandées par l'énoncé : schémas,
-partitionnement, format, qualité, performance et audit. Chaque choix est
-justifié par les caractéristiques du jeu de données.
+Ce document répond au tableau « choix à justifier » de l'énoncé. Le code
+correspondant est dans `spark/dora_pipeline.py` ; les numéros de section du
+code (1 à 8) suivent les attendus de l'énoncé.
 
-## 1. Ce que disent les données
+## Ce que disent les données (exploration préalable)
 
-| Mesure | Jeu Docker |
+| Mesure | Valeur |
 |---|---|
 | Période | 01/12/2025 → 28/02/2026 (90 jours) |
-| Volume | 10 000 événements/jour, 900 000 au total, 30 colonnes |
-| Taille brute | 3,4 Mo de CSV par jour, 293 Mo au total |
-| Référentiels | 6 fichiers, de 6 à 48 lignes |
-| Applications / équipes | 12 / 6 |
+| Logs | 90 fichiers CSV, 10 000 lignes et 30 colonnes chacun, soit 900 000 lignes (293 Mo) |
+| Référentiels | 6 fichiers de 6 à 48 lignes |
 
-Deux conséquences guident tout le reste :
+Deux conséquences guident les choix :
+- **un jour de données est petit** (3,4 Mo) comparé à un bloc HDFS de 128 Mo : le
+  risque principal est de créer trop de petits fichiers ;
+- **les référentiels sont minuscules** : on peut les copier sur chaque machine
+  plutôt que de déplacer les logs (*broadcast join*).
 
-1. **Le volume par jour est petit** comparé à un bloc HDFS (128 Mo). Le risque
-   principal n'est pas de manquer de parallélisme, mais de créer **trop de petits
-   fichiers**, qui encombrent la mémoire du NameNode et ralentissent les lectures.
-2. **Les référentiels sont minuscules** : ils peuvent être copiés sur chaque
-   exécuteur (*broadcast join*), ce qui évite de redistribuer les 900 000 logs sur le réseau.
+## 1. Schémas
 
-## 2. Zones HDFS
+Le schéma des logs est écrit à la main (`LOG_SCHEMA`) au lieu d'être deviné par
+Spark (`inferSchema`). Deviner obligerait Spark à lire deux fois les données, et
+le type deviné pourrait changer d'un jour à l'autre.
 
-| Zone | Écrite par | Règle |
-|---|---|---|
-| `raw` | enseignant (chargement initial) | jamais modifiée : `chmod 555` après chargement |
-| `reference` | enseignant | jamais modifiée : `chmod 555` |
-| `processed` | Spark | réécrite par le pipeline |
-| `audit` | Spark | rejets réécrits par date ; historiques en ajout |
+| Colonnes | Type |
+|---|---|
+| `event_ts` | TIMESTAMP (format `yyyy-MM-ddTHH:mm:ss`) |
+| `event_date` | DATE |
+| `event_hour`, `status_code`, `response_time_ms`, `retry_count` | INT |
+| `bytes_in`, `bytes_out` | BIGINT |
+| `is_sla_breach` | BOOLEAN |
+| toutes les autres | STRING |
 
-La protection de `raw` n'est pas seulement une consigne : les droits HDFS
-empêchent physiquement un job d'y écrire.
+**Champs obligatoires** : `event_id`, `event_ts`, `event_date`, `app_id`,
+`environment`, `status_code`, `response_time_ms`. Sans eux, on ne peut ni dater
+l'événement, ni le rattacher à une application, ni le mesurer.
 
-## 3. Schémas
+Seuls 3 référentiels servent au traitement (applications, équipes, SLA). Les 6
+sont exposés dans Hive pour pouvoir être interrogés.
 
-**Logs bruts.** Toutes les colonnes sont lues en `STRING` avec un schéma
-explicite, et non avec `inferSchema`. Si on laissait Spark deviner les types,
-une valeur invalide (`"abc"` dans `status_code`) deviendrait silencieusement
-`NULL` et on ne saurait plus pourquoi. Le pipeline convertit ensuite chaque
-colonne lui-même (`transforms.add_typed_columns`) : si la valeur brute est
-non vide mais que la conversion échoue, la ligne est rejetée avec le motif
-`INVALID_TYPE` et le nom de la colonne.
+## 2. Partitionnement
 
-| Colonne | Type cible | Obligatoire |
-|---|---|---|
-| `event_id`, `request_id`, `app_id`, `environment` | STRING | oui |
-| `event_ts` | TIMESTAMP (format `yyyy-MM-ddTHH:mm:ss`) | oui |
-| `status_code`, `response_time_ms` | INT | oui |
-| `event_hour`, `retry_count` | INT | non |
-| `bytes_in`, `bytes_out` | BIGINT | non |
-| `is_sla_breach` | BOOLEAN | non |
-| autres colonnes | STRING | non |
-
-Sans les champs obligatoires, un événement ne peut être ni daté, ni rattaché à
-une application, ni mesuré : il est inexploitable.
-
-**Référentiels.** Ils sont lus directement avec leur type cible
-(`schemas.py`), car ils sont petits et maîtrisés.
-
-**Sorties.** Le schéma de `processed_events` est fixé par la fonction
-`transforms.processed_event_columns()`, dans le même ordre que le DDL Hive.
-
-## 4. Partitionnement
-
-| Dataset | Partition | Fichiers | Justification |
+| Données | Partition | Fichiers | Raison |
 |---|---|---|---|
-| `raw` | `year/month/day` (fourni) | 90 | organisation imposée, conservée |
-| `processed/events` | `event_date` | **90 × ~0,9 Mo** | filtre principal = la date |
-| `audit/rejects` | `source_date` | 1 par jour avec rejets | même logique, rejets rattachés au fichier d'origine |
-| tables d'indicateurs, incidents, audit | aucune | 1 chacune | 6 à 2 160 lignes : partitionner créerait des fichiers de quelques Ko |
+| `raw` | `year/month/day` (fourni) | 90 | organisation imposée, conservée telle quelle |
+| `processed/events` | `event_date` | 90, ~0,9 Mo chacun | presque toutes les questions filtrent sur une période |
+| indicateurs, incidents, rejets, résumé | aucune | 1 chacun | moins de 2 200 lignes : partitionner créerait des fichiers de quelques Ko |
 
-**Pourquoi pas `event_date` + `app_id`, comme dans l'exemple du TP05 ?**
-Cela donnerait 90 × 12 = 1 080 dossiers d'environ 80 Ko. Le filtre par
-application reste rapide sans partition, pour deux raisons :
+**Pourquoi pas `event_date` + `app_id` ?** On obtiendrait 90 × 12 = 1 080 fichiers
+d'environ 80 Ko. Sur HDFS, chaque fichier coûte de la mémoire au NameNode et
+ralentit la lecture : c'est le « problème des petits fichiers ». Le filtre par
+application reste rapide parce que chaque fichier journalier est trié par `app_id`.
 
-- chaque fichier journalier est **trié par `app_id` puis `event_ts`** ;
-- Parquet stocke le minimum et le maximum de chaque colonne par bloc, ce qui
-  permet de sauter les blocs qui ne contiennent pas l'application cherchée.
+**Vérification** : la requête `q05` montre qu'avec un filtre sur `event_date`,
+Hive lit 1 partition sur 90.
 
-**Pourquoi pas `year/month` ?** Seulement 3 partitions de ~25 Mo : une requête
-sur une journée devrait lire tout le mois.
+## 3. Format de sortie : Parquet
 
-**Sur le cluster** (50 000 événements/jour), un fichier journalier ferait
-environ 4,5 Mo : la même décision reste valable.
+- C'est un format en colonnes : une requête qui utilise 3 colonnes ne lit que ces 3 colonnes.
+- Les données sont compressées : 293 Mo de CSV deviennent **76 Mo** de Parquet, alors
+  qu'on a ajouté 9 colonnes.
+- Le type de chaque colonne est enregistré dans le fichier.
+- C'est le format par défaut de Spark, et Hive le lit directement.
 
-## 5. Format de sortie : Parquet + Snappy
+ORC aurait aussi convenu (c'est le format natif de Hive). Parquet a été choisi
+parce que le traitement est fait dans Spark.
 
-- Format en colonnes : une requête qui lit 3 colonnes sur 54 ne lit que ces 3 colonnes.
-- 293 Mo de CSV deviennent **77 Mo de Parquet**, alors que le Parquet contient
-  bien plus de colonnes (55 contre 30, grâce à l'enrichissement).
-- Format natif de Spark et lu nativement par Hive 4 (`STORED AS PARQUET`).
-- Snappy compresse moins que gzip, mais décompresse beaucoup plus vite : un bon
-  compromis pour des données relues souvent.
+## 4. Qualité
 
-ORC aurait été un choix équivalent (format natif de Hive). Parquet a été retenu
-parce que tout le traitement est fait dans Spark.
-
-## 6. Qualité
-
-Deux niveaux de règles (`spark/src/dora_pipeline/quality.py`).
-
-**Règles bloquantes** : la ligne est écrite dans `audit/rejects` avec ses valeurs
-brutes, son motif et la colonne en cause. Elle n'entre dans aucun indicateur.
-Si une ligne enfreint plusieurs règles, seule la première de la liste est retenue.
+Chaque ligne reçoit un motif de rejet, ou rien si elle est valide. La première
+règle vérifiée l'emporte.
 
 | Ordre | Motif | Cas |
 |---|---|---|
-| 1 | `MALFORMED_LINE` | ligne CSV avec un mauvais nombre de colonnes |
-| 2 | `MISSING_MANDATORY_FIELD` | champ obligatoire vide |
-| 3 | `INVALID_TIMESTAMP` | `event_ts` illisible |
-| 4 | `INVALID_TYPE` | valeur non convertible (entier, booléen) |
-| 5 | `OUT_OF_RANGE` | code HTTP hors 100–599, durée, octets ou retries négatifs |
-| 6 | `INVALID_ENVIRONMENT` | environnement autre que `prod` / `preprod` |
-| 7 | `DATE_PARTITION_MISMATCH` | l'événement n'est pas daté du jour du dossier qui le contient |
-| 8 | `UNKNOWN_APP_ID` | application absente du référentiel |
-| 9 | `DUPLICATE_EVENT_ID` | `event_id` déjà vu (on garde la 1ʳᵉ occurrence) |
+| 1 | `LIGNE_ILLISIBLE` | mauvais nombre de colonnes, ou valeur qui ne correspond pas au type (ex. `abc` dans `status_code`) |
+| 2 | `CHAMP_OBLIGATOIRE_VIDE` | un des 7 champs obligatoires est vide |
+| 3 | `VALEUR_INVALIDE` | code HTTP hors 100–599, temps de réponse négatif, environnement autre que `prod` ou `preprod` |
+| 4 | `APPLICATION_INCONNUE` | `app_id` absent du référentiel des applications |
 
-**Avertissements** : la ligne est conservée, car l'événement a bien eu lieu,
-mais elle est étiquetée dans `quality_flags`. On peut ainsi mesurer l'anomalie
-sans perdre de données.
+**Stockage des rejets** : `audit/rejects` (fichier Parquet), avec le
+motif, les principales colonnes et la ligne brute complète quand elle était illisible.
 
-| Règle | Résultat sur le jeu Docker |
+Les données fournies ne contiennent **aucune** ligne invalide. Les règles sont donc
+montrées sur un petit jeu abîmé à la main (`demo/datalake_sale`) : 8 lignes,
+6 rejets, un par cas.
+
+## 5. Performance
+
+| Point | Choix |
 |---|---|
-| `DEPLOYMENT_AFTER_EVENT` | **428 554** (47,6 %) |
-| `ERROR_WITHOUT_ERROR_CODE` | **89 761** |
-| `UNKNOWN_DEPLOYMENT`, `BUILD_VERSION_MISMATCH`, `TEAM_MISMATCH`, `SLA_FLAG_INCONSISTENT`, `SEVERITY_INCONSISTENT`, `EVENT_HOUR_MISMATCH` | 0 |
+| Nombre de partitions Spark | `spark.sql.shuffle.partitions = 24` au lieu de 200 par défaut, trop pour ~1 million de lignes |
+| Nombre de fichiers | `repartition("event_date")` avant l'écriture : **1 fichier par jour** |
+| Jointures | `broadcast` des référentiels : les logs ne sont pas redistribués entre machines |
+| Relectures | `cache()` sur les données contrôlées, utilisées 3 fois (valides, rejets, comptage) |
+| Mémoire Docker | YARN dispose de 2 Go : 1 exécuteur de 768 Mo |
 
-**Contrôle global** : `REPLAYED_DAY_CONTENT` calcule une empreinte de chaque
-journée sans les identifiants ni la date, et repère les journées identiques
-(voir l'analyse). Ce contrôle ne peut pas se faire ligne par ligne, d'où la
-table dédiée `audit_replayed_days`.
+Durée mesurée : environ 55 s pour 900 000 lignes avec 768 Mo de mémoire.
 
-**Vérification des règles.** Le jeu fourni ne contient aucune ligne invalide.
-Les règles sont donc testées sur un jeu volontairement corrompu
-(`spark/tests/fixtures`), avec une ligne par motif : en test automatique
-(`pytest`) et en démonstration sur HDFS (`scripts/30_demo_rejets.sh`).
+## 6. Audit
 
-## 7. Performance
-
-| Problème | Réponse |
+| Trace | Contenu |
 |---|---|
-| 200 partitions Spark par défaut après un shuffle, pour seulement 900 000 lignes | `spark.sql.shuffle.partitions=24` + Adaptive Query Execution, qui fusionne les partitions trop petites |
-| Un fichier par tâche et par partition (petits fichiers) | `repartition(event_date)` avant l'écriture : **1 fichier par jour** |
-| Relire les 90 jours pour en retraiter un | filtre sur les colonnes de partition (`year/month/day`) : seuls les dossiers concernés sont lus |
-| Réécrire tout `processed` pour une journée | `partitionOverwriteMode=dynamic` : seule la date traitée est remplacée (testé : 10 000 lignes relues, 90 dossiers conservés) |
-| Jointures avec les référentiels | `broadcast` : aucun shuffle des logs |
-| CSV parsé plusieurs fois (valides, rejets, comptages) | `persist(MEMORY_AND_DISK)` du DataFrame contrôlé |
-| Seulement 2 Go de mémoire pour YARN dans Docker | 1 exécuteur de 768 Mo (testé en local avec 768 Mo : 111 s) |
+| `audit/run_summary` | une ligne par exécution : identifiant, date, durée, lignes lues, valides et rejetées, rejets par motif, nombre d'incidents, nombre de fichiers produits |
+| `audit/rejects` | chaque ligne rejetée, avec son motif et l'identifiant d'exécution |
+| journal YARN / Spark | détail technique de l'exécution (interfaces `localhost:8088` et `localhost:18080`) |
 
-Étape la plus coûteuse : la détection des doublons, qui impose un shuffle sur `event_id`.
+## 7. Modèle Hive
 
-## 8. Audit
+10 tables externes :
+- `raw_application_logs` sur les logs bruts (partitions `year/month/day`) ;
+- 6 tables `ref_*` sur les référentiels ;
+- `processed_events` (partition `event_date`), `processed_daily_app_metrics` et
+  `processed_incidents` sur les résultats de Spark.
 
-Chaque exécution reçoit un `run_id` (horodatage + suffixe aléatoire) et laisse :
+Les requêtes `q01` à `q06` couvrent la liste minimale de l'énoncé.
 
-| Trace | Usage |
-|---|---|
-| `audit/runs/run_id=<id>/run_summary.json` | rapport lisible : paramètres, volumes, rejets par motif, avertissements, nombre de fichiers produits, chemins de sortie, id de l'application YARN |
-| `audit/run_summary` (table Hive) | historique de toutes les exécutions |
-| `audit/quality_checks` (table Hive) | résultat de chaque règle à chaque exécution |
-| colonnes `run_id` et `source_file` dans `processed_events` | chaque événement indique quel fichier brut et quelle exécution l'ont produit |
-| `evidence_path` dans `processed_incidents` | lien de l'incident vers le dossier HDFS de ses événements |
+- **Toutes les tables sont externes** : supprimer une table ne supprime pas les fichiers.
+- Une table par dossier HDFS. C'est pour cela que chaque référentiel a son propre dossier.
+- `MSCK REPAIR TABLE` déclare à Hive les dossiers de partition créés par Spark ;
+  il faut le relancer après chaque exécution.
 
-En cas d'échec, un rapport `status: FAILED`, avec l'erreur rencontrée, est quand
-même écrit, et le script renvoie un code d'erreur.
+## 8. Limites
 
-## 9. Modèle Hive
-
-- **Toutes les tables sont externes** : un `DROP TABLE` ne supprime jamais les données.
-- Une table par dossier HDFS. C'est pour cela que chaque référentiel est rangé dans son propre dossier.
-- Les partitions sont enregistrées par `MSCK REPAIR TABLE`, à relancer après chaque exécution Spark qui crée une nouvelle date.
-- La base s'appelle `dora_<utilisateur>`, ce qui évite les collisions entre étudiants sur le cluster.
-- Les tables `raw` déclarent leurs vrais types, mais Hive met `NULL` sans prévenir sur une valeur invalide. C'est pourquoi le contrôle qualité est fait dans Spark.
-
-## 10. Limites connues
-
-- **Données synthétiques** : taux d'erreur et de dépassement de SLA uniformes,
-  donc peu de différences entre applications (voir l'analyse).
-- **Seuils d'incident fixes** (25 % de 5xx ou 55 % hors SLA par heure), calibrés
-  sur la distribution observée. Un vrai système comparerait chaque application
-  à son propre historique.
-- Les **indicateurs** sont recalculés sur toutes les dates à chaque exécution.
-  C'est rapide ici (900 000 lignes), mais il faudrait passer en incrémental à plus grande échelle.
-- **`DUPLICATE_EVENT_ID`** ne détecte les doublons qu'à l'intérieur des dates
-  traitées par une exécution.
-- **Timestamps** : le pipeline travaille en UTC (`spark.sql.session.timeZone`),
-  et le conteneur Docker est aussi en UTC. Sur un cluster dans un autre fuseau,
-  Hive pourrait afficher les heures décalées.
+- Chaque exécution retraite les 90 jours. C'est simple et rapide ici, mais il
+  faudrait traiter jour par jour avec beaucoup plus de données.
+- Les seuils d'incident sont fixes (calibrés sur les données, environ 1 % des
+  heures retenues). Un vrai système comparerait chaque application à son propre historique.
+- Les données sont synthétiques : voir `analyse_resultats.md`.

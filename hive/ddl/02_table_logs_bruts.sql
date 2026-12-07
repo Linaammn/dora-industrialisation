@@ -1,19 +1,7 @@
--- =============================================================================
--- 02 - Zone RAW : logs bruts CSV, tels que fournis
---
--- Partitions year / month / day = sous-dossiers HDFS fournis par l'enseignant
---   raw/application_logs/year=2026/month=01/day=15/application_logs.csv
--- Les partitions ne sont pas déclarées à la main : MSCK REPAIR TABLE
--- (06_repair_partitions.sql) parcourt les dossiers et les enregistre.
---
--- Typage : Hive applique le schéma à la lecture (schema-on-read). Une valeur
--- non convertible apparaît à NULL, sans erreur : c'est pourquoi le contrôle
--- qualité est fait dans Spark, qui sait dire QUELLE valeur était invalide.
--- event_ts reste en STRING : le format ISO "2026-01-15T23:07:09" (avec T)
--- n'est pas le format TIMESTAMP natif de Hive.
--- =============================================================================
-
-USE ${hivevar:db};
+-- Table sur les logs bruts (fichiers CSV de raw/application_logs).
+-- EXTERNAL : si on supprime la table, les fichiers restent dans HDFS.
+-- PARTITIONED BY : une partition par dossier year=/month=/day=.
+USE dora;
 
 CREATE EXTERNAL TABLE IF NOT EXISTS raw_application_logs (
   event_id          STRING,
@@ -47,9 +35,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS raw_application_logs (
   is_sla_breach     BOOLEAN,
   message           STRING
 )
-COMMENT 'Logs applicatifs bruts (CSV), partitionnés par date de fourniture'
 PARTITIONED BY (year STRING, month STRING, day STRING)
 ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
 STORED AS TEXTFILE
-LOCATION '${hivevar:base_path}/raw/application_logs'
+LOCATION '/user/hadoop/datalake/raw/application_logs'
 TBLPROPERTIES ('skip.header.line.count' = '1');

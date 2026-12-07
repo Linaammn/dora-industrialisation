@@ -1,43 +1,28 @@
 
-+-------------------+-------------------+----------------+--------------+---------+----------------+-------------------+----------------+-------------------+
-|      app_id       |     app_name      |   team_name    | criticality  | events  | server_errors  | server_error_pct  | client_errors  | client_error_pct  |
-+-------------------+-------------------+----------------+--------------+---------+----------------+-------------------+----------------+-------------------+
-| ticketing-api     | Ticketing API     | Support        | medium       | 56270   | 4724           | 8.4               | 6732           | 11.96             |
-| payment-api       | Payment API       | Payments       | critical     | 55985   | 4636           | 8.28              | 6682           | 11.94             |
-| billing-worker    | Billing Worker    | Payments       | high         | 55890   | 4515           | 8.08              | 6793           | 12.15             |
-| datalake-ingest   | Datalake Ingest   | Data Platform  | high         | 56169   | 4537           | 8.08              | 6871           | 12.23             |
-| risk-engine       | Risk Engine       | Risk           | critical     | 56561   | 4537           | 8.02              | 6769           | 11.97             |
-| fraud-detector    | Fraud Detector    | Risk           | high         | 56744   | 4539           | 8.0               | 6906           | 12.17             |
-| auth-service      | Auth Service      | Identity       | critical     | 56012   | 4440           | 7.93              | 6808           | 12.15             |
-| notification-api  | Notification API  | Mobile         | medium       | 56289   | 4459           | 7.92              | 6793           | 12.07             |
-| crm-sync          | CRM Sync          | Support        | low          | 56393   | 4394           | 7.79              | 6929           | 12.29             |
-| metrics-api       | Metrics API       | Data Platform  | medium       | 56109   | 4350           | 7.75              | 6746           | 12.02             |
-| identity-portal   | Identity Portal   | Identity       | medium       | 56314   | 4323           | 7.68              | 6874           | 12.21             |
-| mobile-backend    | Mobile Backend    | Mobile         | high         | 56365   | 4259           | 7.56              | 6852           | 12.16             |
-+-------------------+-------------------+----------------+--------------+---------+----------------+-------------------+----------------+-------------------+
 
-+-------------------+-------------------+--------------+
-|      app_id       |    error_code     | occurrences  |
-+-------------------+-------------------+--------------+
-| billing-worker    | NULL              | 187          |
-| ticketing-api     | NULL              | 186          |
-| fraud-detector    | NULL              | 183          |
-| payment-api       | NULL              | 177          |
-| identity-portal   | NULL              | 176          |
-| risk-engine       | NULL              | 175          |
-| mobile-backend    | NULL              | 174          |
-| datalake-ingest   | NULL              | 173          |
-| notification-api  | NULL              | 167          |
-| auth-service      | NULL              | 163          |
-| metrics-api       | NULL              | 162          |
-| crm-sync          | NULL              | 152          |
-| payment-api       | DEPENDENCY_DOWN   | 58           |
-| risk-engine       | DEPENDENCY_DOWN   | 57           |
-| billing-worker    | VALIDATION_ERROR  | 57           |
-| ticketing-api     | TIMEOUT           | 56           |
-| datalake-ingest   | TIMEOUT           | 53           |
-| auth-service      | DEPENDENCY_DOWN   | 51           |
-| metrics-api       | TIMEOUT           | 51           |
-| ticketing-api     | DEPENDENCY_DOWN   | 48           |
-+-------------------+-------------------+--------------+
+
+
+
+
+
+
+
+
+
++-------------------+------------+-------------+----------------------+
+|      app_id       | nb_appels  | nb_erreurs  | pourcentage_erreurs  |
++-------------------+------------+-------------+----------------------+
+| ticketing-api     | 56270      | 4724        | 8.4                  |
+| payment-api       | 55985      | 4636        | 8.28                 |
+| datalake-ingest   | 56169      | 4537        | 8.08                 |
+| billing-worker    | 55890      | 4515        | 8.08                 |
+| risk-engine       | 56561      | 4537        | 8.02                 |
+| fraud-detector    | 56744      | 4539        | 8.0                  |
+| auth-service      | 56012      | 4440        | 7.93                 |
+| notification-api  | 56289      | 4459        | 7.92                 |
+| crm-sync          | 56393      | 4394        | 7.79                 |
+| metrics-api       | 56109      | 4350        | 7.75                 |
+| identity-portal   | 56314      | 4323        | 7.68                 |
+| mobile-backend    | 56365      | 4259        | 7.56                 |
++-------------------+------------+-------------+----------------------+
 
