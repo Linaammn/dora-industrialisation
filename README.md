@@ -1,6 +1,6 @@
 # Projet DORA – Chaîne Big Data sur les logs de NovaBank
 
-Projet final du cours **Big Data Framework** (EFREI, M2 BDML).
+Projet **Big Data Framework** (EFREI, M2 BDML).
 Groupe : Adèle CUISENIER, Anis DALY, Lina MIMOUNI
 
 ## 1. Contexte
