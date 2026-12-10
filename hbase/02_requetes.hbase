@@ -1,0 +1,22 @@
+# Exemples de consultations rapides.
+# Lancement : hbase shell -n hbase/02_requetes.hbase
+
+# 1. Retrouver un incident par son identifiant (get = lecture d'une seule ligne)
+get 'dora:incidents', 'INC-2026010717-crm-sync'
+
+# 2. Dernier statut connu d'une application (HBase renvoie la version la plus récente)
+get 'dora:app_status', 'payment-api'
+
+# 3. Évolution du taux d'erreur sur les 7 derniers jours (7 dernières versions)
+get 'dora:app_status', 'payment-api', {COLUMN => 'statut:taux_erreur', VERSIONS => 7}
+
+# 4. Les 5 dépassements de SLA les plus récents d'une application
+#    (scan sur le début de la RowKey ; les plus récents sont rangés en premier)
+scan 'dora:sla_recent', {ROWPREFIXFILTER => 'payment-api#', LIMIT => 5}
+
+# 5. Nombre de lignes de chaque table
+count 'dora:incidents'
+count 'dora:app_status'
+count 'dora:sla_recent'
+
+exit

@@ -16,7 +16,8 @@ une ligne dans un journal : c'est un **log**.
 Ce projet construit une chaîne qui :
 1. stocke ces logs dans **HDFS** ;
 2. les vérifie, les complète et en tire des indicateurs avec **Spark** ;
-3. permet de les interroger en SQL avec **Hive**.
+3. permet de les interroger en SQL avec **Hive** ;
+4. donne un accès instantané à quelques informations précises avec **HBase**.
 
 Elle répond à des questions comme : quelles applications tombent le plus en panne ?
 lesquelles sont trop lentes ? quelle équipe est concernée ?
@@ -53,8 +54,8 @@ promis (`sla_ms`) : c'est ce qui permet de savoir si un appel est trop lent.
    ├── processed/    logs vérifiés et enrichis + indicateurs + incidents
    └── audit/        lignes rejetées + résumé de chaque exécution
             │
-            ▼  Hive : tables qui pointent vers ces dossiers
-       requêtes SQL (hive/queries/)
+            ├──▶ Hive : tables qui pointent vers ces dossiers → requêtes SQL (hive/queries/)
+            └──▶ HBase : 3 petites tables pour des consultations rapides (hbase/)
 ```
 
 ### HDFS : le stockage
@@ -102,6 +103,19 @@ déplacer, et les supprimer n'efface pas les données.
 | `q05` | combien de partitions Hive lit-il avec ou sans filtre sur la date ? |
 | `q06` | les partitions Hive correspondent-elles aux dossiers HDFS ? |
 
+### HBase : les consultations rapides
+
+HBase retrouve instantanément une ligne grâce à sa clé (la **RowKey**). On n'y
+copie pas les 900 000 logs, seulement environ 17 000 lignes utiles :
+
+| Table | Question | RowKey |
+|---|---|---|
+| `dora:incidents` | retrouver un incident par son identifiant | `INC-2026010717-crm-sync` |
+| `dora:app_status` | dernier statut connu d'une application (90 versions, une par jour) | `payment-api` |
+| `dora:sla_recent` | derniers dépassements de SLA d'une application (7 derniers jours) | `payment-api#<temps inversé>#<request_id>` |
+
+Le détail est dans [`hbase/README.md`](hbase/README.md).
+
 ## 4. Les principaux choix
 
 - **Un dossier par jour** pour les logs traités : une requête sur une journée ne lit
@@ -139,9 +153,9 @@ dora-industrialisation/
 │   ├── ddl/                   création de la base et des tables (5 fichiers, dans l'ordre)
 │   ├── queries/               les 6 requêtes
 │   └── resultats/             les résultats des requêtes
+├── hbase/                     préparation, création et consultation des tables HBase
 ├── demo/datalake_sale/        8 lignes de logs abîmées, pour montrer les rejets
-├── docs/                      choix techniques et analyse des résultats
-└── hbase/                     à venir
+└── docs/                      choix techniques et analyse des résultats
 ```
 
 ## 7. Lancer le projet (Docker)
@@ -211,10 +225,48 @@ done
 Pour récupérer les résultats sur l'ordinateur (commande ordinateur) :
 `docker cp tp-hadoop:/home/hadoop/dora-industrialisation/hive/resultats/. hive/resultats/`
 
+**7. Charger HBase (conteneur)** :
+```bash
+# préparer les 3 fichiers CSV à partir des résultats de Spark
+spark-submit --master yarn --num-executors 1 --executor-memory 768m --driver-memory 768m \
+  hbase/export_hbase.py /user/hadoop/datalake 2>&1 | grep '\[hbase\]'
+
+# créer le namespace et les tables
+hbase shell -n hbase/01_creer_tables.hbase
+
+# charger chaque CSV dans sa table (la 1re colonne est la RowKey)
+D=/user/hadoop/datalake/processed/hbase
+hbase org.apache.hadoop.hbase.mapreduce.ImportTsv -Dimporttsv.separator=, \
+  -Dimporttsv.columns=HBASE_ROW_KEY,info:app_id,info:equipe,info:gravite,info:declencheur,info:heure,info:nb_appels,info:taux_erreur,info:taux_hors_sla,info:hdfs_path \
+  dora:incidents $D/incidents
+hbase org.apache.hadoop.hbase.mapreduce.ImportTsv -Dimporttsv.separator=, \
+  -Dimporttsv.columns=HBASE_ROW_KEY,HBASE_TS_KEY,statut:date,statut:nb_appels,statut:taux_erreur,statut:taux_hors_sla,statut:disponibilite,statut:p95_ms \
+  dora:app_status $D/app_status
+hbase org.apache.hadoop.hbase.mapreduce.ImportTsv -Dimporttsv.separator=, \
+  -Dimporttsv.columns=HBASE_ROW_KEY,appel:heure,appel:status_code,appel:temps_reponse_ms,appel:sla_ms,appel:equipe \
+  dora:sla_recent $D/sla_recent
+```
+Dans `app_status`, `HBASE_TS_KEY` indique que la 2e colonne est la date de la version.
+
+**8. Consulter HBase (conteneur)** :
+```bash
+hbase shell -n hbase/02_requetes.hbase | tee hbase/resultats.txt
+```
+Les résultats sont aussi enregistrés dans `hbase/resultats.txt`.
+
 **Montrer les rejets (conteneur)** : voir [`demo/README.md`](demo/README.md).
 
 **Repartir de zéro (conteneur)**, sans toucher aux données brutes :
 ```bash
+hbase shell -n <<'FIN'
+disable 'dora:incidents'
+drop 'dora:incidents'
+disable 'dora:app_status'
+drop 'dora:app_status'
+disable 'dora:sla_recent'
+drop 'dora:sla_recent'
+drop_namespace 'dora'
+FIN
 beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' -n hadoop -e 'DROP DATABASE IF EXISTS dora CASCADE;'
 hdfs dfs -rm -r -f '/user/hadoop/datalake/processed/*' '/user/hadoop/datalake/audit/*'
 ```

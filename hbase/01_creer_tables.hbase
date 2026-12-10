@@ -1,0 +1,15 @@
+# Création du namespace et des 3 tables HBase du projet.
+# Lancement : hbase shell -n hbase/01_creer_tables.hbase
+
+create_namespace 'dora'
+
+# Une seule famille de colonnes par table : toutes les colonnes sont lues ensemble.
+create 'dora:incidents', 'info'
+
+# VERSIONS => 90 : HBase garde une version par jour (90 jours de données).
+create 'dora:app_status', {NAME => 'statut', VERSIONS => 90}
+
+create 'dora:sla_recent', 'appel'
+
+list_namespace_tables 'dora'
+exit

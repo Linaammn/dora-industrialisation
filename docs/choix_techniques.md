@@ -121,7 +121,48 @@ Les requêtes `q01` à `q06` couvrent la liste minimale de l'énoncé.
 - `MSCK REPAIR TABLE` déclare à Hive les dossiers de partition créés par Spark ;
   il faut le relancer après chaque exécution.
 
-## 8. Limites
+## 8. Modèle HBase
+
+**Principe** : HBase ne sert qu'aux consultations rapides par clé. Les analyses
+(totaux, moyennes, comparaisons) restent dans Hive. On n'y copie donc pas les
+900 000 événements, mais environ 17 000 lignes préparées par `hbase/export_hbase.py`
+à partir des résultats de Spark, puis chargées avec `ImportTsv`.
+
+| Cas d'accès | Table | RowKey | Famille | Lignes |
+|---|---|---|---|---|
+| retrouver un incident par son identifiant | `dora:incidents` | `incident_id` (ex. `INC-2026010717-crm-sync`) | `info` | 291 |
+| dernier statut connu d'une application | `dora:app_status` | `app_id` | `statut`, 90 versions | 12 × 90 versions |
+| derniers dépassements de SLA d'une application | `dora:sla_recent` | `app_id#temps_inversé#request_id` | `appel` | ~15 700 |
+
+**RowKey** :
+- `incidents` : l'identifiant est unique et c'est ce que l'on cherche, donc un `get` suffit.
+- `app_status` : une ligne par application. Chaque jour ajoute une **version**
+  (horodatée à la date du jour) : `get` renvoie la plus récente, et on peut
+  demander les N dernières pour voir l'évolution.
+- `sla_recent` : la RowKey commence par `app_id` pour pouvoir lire toutes les
+  lignes d'une application avec un `scan` sur ce préfixe. Le temps inversé
+  (`9999999999 - secondes`) range les appels du plus récent au plus ancien.
+  `request_id` rend chaque clé unique.
+
+**Familles** : une seule par table. Toutes les colonnes d'une ligne sont lues
+ensemble, donc les séparer en plusieurs familles n'apporterait rien.
+
+**Liens** : `info:hdfs_path` dans `incidents` pointe vers le dossier HDFS
+`processed/events/event_date=...` qui contient les événements du jour de
+l'incident ; ces événements sont aussi interrogeables dans Hive (`processed_events`).
+
+**Limites** :
+- Recherche par `request_id` non retenue : il faudrait une table avec les
+  900 000 événements, ce qui revient à tout copier. On passe plutôt par Hive en
+  filtrant sur la partition (le `request_id` contient la date, ex. `req-20260115-...`).
+- Les tables sont rechargées en entier à chaque fois ; un vrai système les
+  mettrait à jour au fil de l'eau.
+- `sla_recent` ne couvre que les 7 derniers jours de données.
+- Toutes les RowKey de `sla_recent` d'une même application se suivent : avec
+  beaucoup plus de données, une application très active concentrerait la charge
+  sur un seul serveur (point chaud).
+
+## 9. Limites
 
 - Chaque exécution retraite les 90 jours. C'est simple et rapide ici, mais il
   faudrait traiter jour par jour avec beaucoup plus de données.
