@@ -155,6 +155,7 @@ dora-industrialisation/
 │   └── resultats/             les résultats des requêtes
 ├── hbase/                     préparation, création et consultation des tables HBase
 ├── demo/datalake_sale/        8 lignes de logs abîmées, pour montrer les rejets
+├── cluster/                   lancement sur le cluster de l'école (lancer_cluster.sh)
 └── docs/                      choix techniques et analyse des résultats
 ```
 
@@ -271,6 +272,18 @@ beeline -u 'jdbc:hive2://localhost:10000/default;auth=noSasl' -n hadoop -e 'DROP
 hdfs dfs -rm -r -f '/user/hadoop/datalake/processed/*' '/user/hadoop/datalake/audit/*'
 ```
 
-**Sur le cluster de l'école** : même démarche, en remplaçant `/user/hadoop` par
-`/user/<votre_compte>` (dans les commandes et dans `hive/ddl/02` à `04`) et l'adresse
-`jdbc:hive2://…` par celle du cluster.
+## 8. Lancer le projet sur le cluster de l'école
+
+Le projet tourne aussi sur le cluster Hadoop du cours (gateway `efrei.big-data-ing.fr`),
+avec un seul script qui adapte les chemins HDFS, la base Hive et le namespace HBase
+au compte connecté :
+
+```bash
+ssh -i ~/.ssh/m2-hadoop-student <compte>@efrei.big-data-ing.fr
+git clone <url de ce dépôt> && cd dora-industrialisation
+bash cluster/lancer_cluster.sh donnees   # une seule fois
+bash cluster/lancer_cluster.sh tout      # Spark, Hive, requêtes, HBase
+```
+
+Le détail (différences avec Docker, interfaces web, démonstration) est dans
+[`cluster/README.md`](cluster/README.md).

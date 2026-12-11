@@ -1,0 +1,105 @@
+hbase:001:0> # Exemples de consultations rapides.
+hbase:002:0> # Lancement : hbase shell -n hbase/02_requetes.hbase
+hbase:003:0> 
+hbase:004:0> # 1. Retrouver un incident par son identifiant (get = lecture d'une seule ligne)
+hbase:005:0> get 'dora_adele_anis_lina:incidents', 'INC-2026010717-crm-sync'
+COLUMN  CELL
+ info:app_id timestamp=2026-12-11T21:17:51.306, value=crm-sync
+ info:declencheur timestamp=2026-12-11T21:17:51.306, value=ERREURS_ET_LENTEUR
+ info:equipe timestamp=2026-12-11T21:17:51.306, value=Support
+ info:gravite timestamp=2026-12-11T21:17:51.306, value=MAJEUR
+ info:hdfs_path timestamp=2026-12-11T21:17:51.306, value=/user/cuisenier.adele/datalake/processed/events/event_date=2026-01-07
+ info:heure timestamp=2026-12-11T21:17:51.306, value=2026-01-07 17:00
+ info:nb_appels timestamp=2026-12-11T21:17:51.306, value=27
+ info:taux_erreur timestamp=2026-12-11T21:17:51.306, value=0.3333
+ info:taux_hors_sla timestamp=2026-12-11T21:17:51.306, value=0.5556
+1 row(s)
+Took 0.7978 seconds
+hbase:006:0> 
+hbase:007:0> # 2. Dernier statut connu d'une application (HBase renvoie la version la plus récente)
+hbase:008:0> get 'dora_adele_anis_lina:app_status', 'payment-api'
+COLUMN  CELL
+ statut:date timestamp=2026-02-28T00:00, value=2026-02-28
+ statut:disponibilite timestamp=2026-02-28T00:00, value=92.02
+ statut:nb_appels timestamp=2026-02-28T00:00, value=614
+ statut:p95_ms timestamp=2026-02-28T00:00, value=738
+ statut:taux_erreur timestamp=2026-02-28T00:00, value=0.0798
+ statut:taux_hors_sla timestamp=2026-02-28T00:00, value=0.2932
+1 row(s)
+Took 0.0376 seconds
+hbase:009:0> 
+hbase:010:0> # 3. Évolution du taux d'erreur sur les 7 derniers jours (7 dernières versions)
+hbase:011:0> get 'dora_adele_anis_lina:app_status', 'payment-api', {COLUMN => 'statut:taux_erreur', VERSIONS => 7}
+COLUMN  CELL
+ statut:taux_erreur timestamp=2026-02-28T00:00, value=0.0798
+ statut:taux_erreur timestamp=2026-02-27T00:00, value=0.0713
+ statut:taux_erreur timestamp=2026-02-26T00:00, value=0.073
+ statut:taux_erreur timestamp=2026-02-25T00:00, value=0.0832
+ statut:taux_erreur timestamp=2026-02-24T00:00, value=0.0664
+ statut:taux_erreur timestamp=2026-02-23T00:00, value=0.0978
+ statut:taux_erreur timestamp=2026-02-22T00:00, value=0.0774
+1 row(s)
+Took 0.0337 seconds
+hbase:012:0> 
+hbase:013:0> # 4. Les 5 dépassements de SLA les plus récents d'une application
+hbase:014:0> #    (scan sur le début de la RowKey ; les plus récents sont rangés en premier)
+hbase:015:0> scan 'dora_adele_anis_lina:sla_recent', {ROWPREFIXFILTER => 'payment-api#', LIMIT => 5}
+ROW  COLUMN+CELL
+ payment-api#8227677742#req-20260228-00003738 column=appel:equipe, timestamp=2026-12-11T21:18:45.011, value=Payments
+ payment-api#8227677742#req-20260228-00003738 column=appel:heure, timestamp=2026-12-11T21:18:45.011, value=2026-02-28 23:44:17
+ payment-api#8227677742#req-20260228-00003738 column=appel:sla_ms, timestamp=2026-12-11T21:18:45.011, value=250
+ payment-api#8227677742#req-20260228-00003738 column=appel:status_code, timestamp=2026-12-11T21:18:45.011, value=200
+ payment-api#8227677742#req-20260228-00003738 column=appel:temps_reponse_ms, timestamp=2026-12-11T21:18:45.011, value=424
+ payment-api#8227678273#req-20260228-00001063 column=appel:equipe, timestamp=2026-12-11T21:18:45.011, value=Payments
+ payment-api#8227678273#req-20260228-00001063 column=appel:heure, timestamp=2026-12-11T21:18:45.011, value=2026-02-28 23:35:26
+ payment-api#8227678273#req-20260228-00001063 column=appel:sla_ms, timestamp=2026-12-11T21:18:45.011, value=250
+ payment-api#8227678273#req-20260228-00001063 column=appel:status_code, timestamp=2026-12-11T21:18:45.011, value=502
+ payment-api#8227678273#req-20260228-00001063 column=appel:temps_reponse_ms, timestamp=2026-12-11T21:18:45.011, value=1295
+ payment-api#8227678541#req-20260228-00003542 column=appel:equipe, timestamp=2026-12-11T21:18:45.011, value=Payments
+ payment-api#8227678541#req-20260228-00003542 column=appel:heure, timestamp=2026-12-11T21:18:45.011, value=2026-02-28 23:30:58
+ payment-api#8227678541#req-20260228-00003542 column=appel:sla_ms, timestamp=2026-12-11T21:18:45.011, value=250
+ payment-api#8227678541#req-20260228-00003542 column=appel:status_code, timestamp=2026-12-11T21:18:45.011, value=200
+ payment-api#8227678541#req-20260228-00003542 column=appel:temps_reponse_ms, timestamp=2026-12-11T21:18:45.011, value=320
+ payment-api#8227679164#req-20260228-00005953 column=appel:equipe, timestamp=2026-12-11T21:18:45.011, value=Payments
+ payment-api#8227679164#req-20260228-00005953 column=appel:heure, timestamp=2026-12-11T21:18:45.011, value=2026-02-28 23:20:35
+ payment-api#8227679164#req-20260228-00005953 column=appel:sla_ms, timestamp=2026-12-11T21:18:45.011, value=250
+ payment-api#8227679164#req-20260228-00005953 column=appel:status_code, timestamp=2026-12-11T21:18:45.011, value=400
+ payment-api#8227679164#req-20260228-00005953 column=appel:temps_reponse_ms, timestamp=2026-12-11T21:18:45.011, value=253
+ payment-api#8227679584#req-20260228-00003489 column=appel:equipe, timestamp=2026-12-11T21:18:45.011, value=Payments
+ payment-api#8227679584#req-20260228-00003489 column=appel:heure, timestamp=2026-12-11T21:18:45.011, value=2026-02-28 23:13:35
+ payment-api#8227679584#req-20260228-00003489 column=appel:sla_ms, timestamp=2026-12-11T21:18:45.011, value=250
+ payment-api#8227679584#req-20260228-00003489 column=appel:status_code, timestamp=2026-12-11T21:18:45.011, value=503
+ payment-api#8227679584#req-20260228-00003489 column=appel:temps_reponse_ms, timestamp=2026-12-11T21:18:45.011, value=572
+5 row(s)
+Took 0.0585 seconds
+hbase:016:0> 
+hbase:017:0> # 5. Nombre de lignes de chaque table
+hbase:018:0> count 'dora_adele_anis_lina:incidents'
+291 row(s)
+Took 0.0491 seconds
+=> 291
+hbase:019:0> count 'dora_adele_anis_lina:app_status'
+12 row(s)
+Took 0.0072 seconds
+=> 12
+hbase:020:0> count 'dora_adele_anis_lina:sla_recent'
+Current count: 1000, row: auth-service#8228148533#req-20260223-00007993
+Current count: 2000, row: billing-worker#8228015111#req-20260225-00006741
+Current count: 3000, row: crm-sync#8227868728#req-20260226-00009099
+Current count: 4000, row: datalake-ingest#8227741590#req-20260228-00004576
+Current count: 5000, row: datalake-ingest#8228192578#req-20260223-00002394
+Current count: 6000, row: fraud-detector#8228040037#req-20260224-00004449
+Current count: 7000, row: identity-portal#8227897467#req-20260226-00004162
+Current count: 8000, row: metrics-api#8227783047#req-20260227-00005128
+Current count: 9000, row: metrics-api#8228232792#req-20260222-00003104
+Current count: 10000, row: mobile-backend#8228100682#req-20260224-00005531
+Current count: 11000, row: notification-api#8227947755#req-20260225-00009049
+Current count: 12000, row: payment-api#8227823103#req-20260227-00001956
+Current count: 13000, row: risk-engine#8227697287#req-20260228-00009644
+Current count: 14000, row: risk-engine#8228131598#req-20260223-00000457
+Current count: 15000, row: ticketing-api#8227968816#req-20260225-00006219
+15666 row(s)
+Took 0.3233 seconds
+=> 15666
+hbase:021:0> 
+hbase:022:0> exit

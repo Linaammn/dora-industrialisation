@@ -1,0 +1,163 @@
++------------------------+
+|       partition        |
++------------------------+
+| event_date=2025-12-01  |
+| event_date=2025-12-02  |
+| event_date=2025-12-03  |
+| event_date=2025-12-04  |
+| event_date=2025-12-05  |
+| event_date=2025-12-06  |
+| event_date=2025-12-07  |
+| event_date=2025-12-08  |
+| event_date=2025-12-09  |
+| event_date=2025-12-10  |
+| event_date=2025-12-11  |
+| event_date=2025-12-12  |
+| event_date=2025-12-13  |
+| event_date=2025-12-14  |
+| event_date=2025-12-15  |
+| event_date=2025-12-16  |
+| event_date=2025-12-17  |
+| event_date=2025-12-18  |
+| event_date=2025-12-19  |
+| event_date=2025-12-20  |
+| event_date=2025-12-21  |
+| event_date=2025-12-22  |
+| event_date=2025-12-23  |
+| event_date=2025-12-24  |
+| event_date=2025-12-25  |
+| event_date=2025-12-26  |
+| event_date=2025-12-27  |
+| event_date=2025-12-28  |
+| event_date=2025-12-29  |
+| event_date=2025-12-30  |
+| event_date=2025-12-31  |
+| event_date=2026-01-01  |
+| event_date=2026-01-02  |
+| event_date=2026-01-03  |
+| event_date=2026-01-04  |
+| event_date=2026-01-05  |
+| event_date=2026-01-06  |
+| event_date=2026-01-07  |
+| event_date=2026-01-08  |
+| event_date=2026-01-09  |
+| event_date=2026-01-10  |
+| event_date=2026-01-11  |
+| event_date=2026-01-12  |
+| event_date=2026-01-13  |
+| event_date=2026-01-14  |
+| event_date=2026-01-15  |
+| event_date=2026-01-16  |
+| event_date=2026-01-17  |
+| event_date=2026-01-18  |
+| event_date=2026-01-19  |
+| event_date=2026-01-20  |
+| event_date=2026-01-21  |
+| event_date=2026-01-22  |
+| event_date=2026-01-23  |
+| event_date=2026-01-24  |
+| event_date=2026-01-25  |
+| event_date=2026-01-26  |
+| event_date=2026-01-27  |
+| event_date=2026-01-28  |
+| event_date=2026-01-29  |
+| event_date=2026-01-30  |
+| event_date=2026-01-31  |
+| event_date=2026-02-01  |
+| event_date=2026-02-02  |
+| event_date=2026-02-03  |
+| event_date=2026-02-04  |
+| event_date=2026-02-05  |
+| event_date=2026-02-06  |
+| event_date=2026-02-07  |
+| event_date=2026-02-08  |
+| event_date=2026-02-09  |
+| event_date=2026-02-10  |
+| event_date=2026-02-11  |
+| event_date=2026-02-12  |
+| event_date=2026-02-13  |
+| event_date=2026-02-14  |
+| event_date=2026-02-15  |
+| event_date=2026-02-16  |
+| event_date=2026-02-17  |
+| event_date=2026-02-18  |
+| event_date=2026-02-19  |
+| event_date=2026-02-20  |
+| event_date=2026-02-21  |
+| event_date=2026-02-22  |
+| event_date=2026-02-23  |
+| event_date=2026-02-24  |
+| event_date=2026-02-25  |
+| event_date=2026-02-26  |
+| event_date=2026-02-27  |
+| event_date=2026-02-28  |
++------------------------+
++-----------------------------------+----------------------------------------------------+-----------------------+
+|             col_name              |                     data_type                      |        comment        |
++-----------------------------------+----------------------------------------------------+-----------------------+
+| event_id                          | string                                             |                       |
+| event_ts                          | timestamp                                          |                       |
+| event_hour                        | int                                                |                       |
+| app_id                            | string                                             |                       |
+| app_name                          | string                                             |                       |
+| criticality                       | string                                             |                       |
+| tier                              | string                                             |                       |
+| team_id                           | string                                             |                       |
+| team_name                         | string                                             |                       |
+| service_name                      | string                                             |                       |
+| environment                       | string                                             |                       |
+| region                            | string                                             |                       |
+| endpoint                          | string                                             |                       |
+| event_type                        | string                                             |                       |
+| severity                          | string                                             |                       |
+| status_code                       | int                                                |                       |
+| response_time_ms                  | int                                                |                       |
+| bytes_in                          | bigint                                             |                       |
+| bytes_out                         | bigint                                             |                       |
+| request_id                        | string                                             |                       |
+| trace_id                          | string                                             |                       |
+| session_id                        | string                                             |                       |
+| user_type                         | string                                             |                       |
+| channel                           | string                                             |                       |
+| dependency                        | string                                             |                       |
+| deployment_id                     | string                                             |                       |
+| build_version                     | string                                             |                       |
+| host                              | string                                             |                       |
+| pod_name                          | string                                             |                       |
+| retry_count                       | int                                                |                       |
+| error_code                        | string                                             |                       |
+| is_sla_breach                     | boolean                                            |                       |
+| message                           | string                                             |                       |
+| sla_ms                            | int                                                |                       |
+| availability_target               | double                                             |                       |
+| is_server_error                   | boolean                                            |                       |
+| is_client_error                   | boolean                                            |                       |
+| sla_breach                        | boolean                                            |                       |
+|                                   | NULL                                               | NULL                  |
+| # Partition Information           | NULL                                               | NULL                  |
+| # col_name                        | data_type                                          | comment               |
+| event_date                        | string                                             |                       |
+|                                   | NULL                                               | NULL                  |
+| # Detailed Partition Information  | NULL                                               | NULL                  |
+| Partition Value:                  | [2026-01-15]                                       | NULL                  |
+| Database:                         | dora_adele_anis_lina                               | NULL                  |
+| Table:                            | processed_events                                   | NULL                  |
+| CreateTime:                       | Fri Dec 11 21:08:27 UTC 2026                       | NULL                  |
+| LastAccessTime:                   | UNKNOWN                                            | NULL                  |
+| Location:                         | hdfs://10.42.0.12:9000/user/cuisenier.adele/datalake/processed/events/event_date=2026-01-15 | NULL                  |
+| Partition Parameters:             | NULL                                               | NULL                  |
+|                                   | numFiles                                           | 1                     |
+|                                   | totalSize                                          | 869380                |
+|                                   | transient_lastDdlTime                              | 1797023307            |
+|                                   | NULL                                               | NULL                  |
+| # Storage Information             | NULL                                               | NULL                  |
+| SerDe Library:                    | org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe | NULL                  |
+| InputFormat:                      | org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat | NULL                  |
+| OutputFormat:                     | org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat | NULL                  |
+| Compressed:                       | No                                                 | NULL                  |
+| Num Buckets:                      | -1                                                 | NULL                  |
+| Bucket Columns:                   | []                                                 | NULL                  |
+| Sort Columns:                     | []                                                 | NULL                  |
+| Storage Desc Params:              | NULL                                               | NULL                  |
+|                                   | serialization.format                               | 1                     |
++-----------------------------------+----------------------------------------------------+-----------------------+
